@@ -208,6 +208,42 @@ router.post('/logout', async (req, res, next) => {
   }
 })
 
+/* ------------------------------------------------- create workspace (no ws) */
+
+router.post('/create-workspace', requireAuth, async (req, res, next) => {
+  try {
+    requireFields(req.body, ['name'])
+    const name = str(req.body.name, 120)
+    if (!name) throw errors.bad('Enter your company name.')
+    const workspace = await createWorkspaceFor(req.auth.user, {
+      name,
+      country: req.body.country,
+      currency: req.body.currency,
+      timezone: req.body.timezone,
+      dateFormat: req.body.dateFormat,
+    })
+    await setActiveWorkspace(req.auth.session.id, workspace.id)
+    await logActivity({
+      workspaceId: workspace.id,
+      userId: req.auth.user.id,
+      action: 'workspace.created',
+      entityType: 'workspace',
+      entityId: workspace.id,
+      summary: `${req.auth.user.full_name} created the workspace ${name}`,
+    })
+    res.status(201).json(
+      await bootstrap({
+        ...req.auth,
+        workspace,
+        workspaceId: workspace.id,
+        role: 'owner',
+      }),
+    )
+  } catch (err) {
+    next(err)
+  }
+})
+
 /* ------------------------------------------------------------ password ---- */
 
 router.post('/forgot-password', async (req, res, next) => {
