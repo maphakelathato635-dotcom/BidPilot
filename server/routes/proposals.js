@@ -944,7 +944,7 @@ router.get('/:id/export/:type.:format', async (req, res, next) => {
     } else {
       model = reviewReportModel({ workspace, proposal, questions, requirements, stats })
     }
-    const buffer = await renderDocument(model, format)
+    const rendered = await renderDocument(model, format)
     const filename = `${proposal.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${type}.${format}`
     await logActivity({
       workspaceId: req.auth.workspaceId,
@@ -954,10 +954,10 @@ router.get('/:id/export/:type.:format', async (req, res, next) => {
       entityId: proposal.id,
       summary: `${req.auth.user.full_name} exported the ${type} document as ${format.toUpperCase()}`,
     })
-    res.setHeader('Content-Type', format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    res.setHeader('Content-Type', rendered.mime)
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
     res.setHeader('Cache-Control', 'private, no-store')
-    res.send(buffer)
+    res.send(rendered.buffer)
   } catch (err) {
     next(err)
   }
