@@ -175,7 +175,9 @@ const tests = [
     process.env.RESEND_API_KEY = 'test-resend-key'
     process.env.MAIL_FROM = 'BidPilot <test@bidpilot.test>'
     globalThis.fetch = async (url, options = {}) => {
-      assert.equal(url, 'https://api.resend.com/emails')
+      // Only intercept the outbound email provider. Let the test HTTP client
+      // continue to call the in-process Express server through the real fetch.
+      if (String(url) !== 'https://api.resend.com/emails') return originalFetch(url, options)
       emailPayload = JSON.parse(options.body)
       return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
     }
