@@ -63,24 +63,29 @@
   .bp-card {
     @apply rounded-xl border border-navy-100 bg-white shadow-card;
   }
-  .bp-btn {
+  .bp-btn,
+  .bp-btn-primary,
+  .bp-btn-accent,
+  .bp-btn-ghost,
+  .bp-btn-subtle,
+  .bp-btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold
       transition select-none disabled:cursor-not-allowed disabled:opacity-50;
   }
   .bp-btn-primary {
-    @apply bp-btn bg-navy-900 text-white hover:bg-navy-800 active:bg-navy-950;
+    @apply bg-navy-900 text-white hover:bg-navy-800 active:bg-navy-950;
   }
   .bp-btn-accent {
-    @apply bp-btn bg-accent-600 text-white hover:bg-accent-700;
+    @apply bg-accent-600 text-white hover:bg-accent-700;
   }
   .bp-btn-ghost {
-    @apply bp-btn border border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50;
+    @apply border border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50;
   }
   .bp-btn-subtle {
-    @apply bp-btn text-navy-600 hover:bg-navy-50;
+    @apply text-navy-600 hover:bg-navy-50;
   }
   .bp-btn-danger {
-    @apply bp-btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+    @apply border border-red-200 bg-white text-red-600 hover:bg-red-50;
   }
   .bp-chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
