@@ -226,7 +226,7 @@ export function RegisterPage() {
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<{ message: string; resetUrl?: string; emailSent: boolean } | null>(null)
+  const [result, setResult] = useState<{ message: string } | null>(null)
   const [error, setError] = useState('')
 
   const submit = async (e: React.FormEvent) => {
@@ -234,7 +234,7 @@ export function ForgotPasswordPage() {
     setBusy(true)
     setError('')
     try {
-      const data = await api.post<{ message: string; resetUrl?: string; emailSent: boolean }>('/auth/forgot-password', { email })
+      const data = await api.post<{ message: string }>('/auth/forgot-password', { email })
       setResult(data)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start the reset')
@@ -244,25 +244,13 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="Reset your password" subtitle="We will create a reset link that expires in 60 minutes.">
+    <AuthShell title="Reset your password" subtitle="If your account exists and email delivery is configured, we will send a single-use reset link.">
       {result ? (
         <div className="space-y-3">
           <div className="flex items-start gap-2 rounded-md bg-accent-50 px-3 py-2.5 text-[13px] text-accent-800">
             <Mail className="mt-0.5 size-4 shrink-0" />
             <span>{result.message}</span>
           </div>
-          {result.resetUrl && (
-            <div className="rounded-lg border border-navy-200 bg-navy-50 p-3">
-              <p className="text-[12px] font-semibold text-navy-700">No email provider is configured on this deployment</p>
-              <p className="mt-1 text-[12px] leading-5 text-navy-500">
-                Use this single-use link to set a new password. In production, configure an email provider so this link is
-                delivered by email instead.
-              </p>
-              <Link to={result.resetUrl.replace(/^https?:\/\/[^/]+/, '')} className="bp-link mt-2 inline-block break-all text-[12px]">
-                {result.resetUrl}
-              </Link>
-            </div>
-          )}
           <Link to="/login" className="inline-flex items-center gap-1.5 text-[12.5px] text-navy-600 hover:text-navy-900">
             <ArrowLeft className="size-3.5" /> Back to sign in
           </Link>

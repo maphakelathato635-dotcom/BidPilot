@@ -32,7 +32,7 @@ const PLANS = [
     price: 39,
     popular: true,
     tagline: 'For teams bidding every month.',
-    features: ['20 active proposals', '1,000 knowledge items', '10 team seats', 'AI drafting (bring your own key)', 'Audit log & exports'],
+    features: ['20 active proposals', '1,000 knowledge items', '10 team seats', 'AI drafting (deployment provider required)', 'Audit log & exports'],
   },
   {
     name: 'Agency',
@@ -317,7 +317,7 @@ export function PricingPage() {
           <ul className="mt-2 space-y-1.5 text-[13px] leading-6 text-navy-600">
             <li>· Card payments and automated billing — no payment gateway is connected, so no charges are made.</li>
             <li>· Automated submission to procurement portals — BidPilot never submits anything on your behalf.</li>
-            <li>· AI drafting requires your own provider key; without it the platform remains fully usable.</li>
+            <li>· AI drafting is currently disabled on this deployment. The site operator must configure an AI provider; workspace-specific customer keys are not supported yet. Manual answers and approved-knowledge reuse remain available.</li>
           </ul>
         </Card>
       </section>

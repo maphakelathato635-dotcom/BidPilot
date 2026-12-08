@@ -34,6 +34,19 @@ import { databaseMode } from '../db.js'
 
 export const router = express.Router()
 
+function configuredAppOrigin() {
+  const value = String(process.env.APP_BASE_URL || '').trim()
+  if (!value) return null
+  try {
+    const url = new URL(value)
+    const localHost = ['localhost', '127.0.0.1'].includes(url.hostname)
+    if (url.username || url.password || (url.protocol !== 'https:' && !localHost)) return null
+    return url.origin
+  } catch {
+    return null
+  }
+}
+
 /* --------------------------------------------------------- rate limiting --- */
 
 const buckets = new Map()
@@ -92,6 +105,9 @@ async function joinViaInvite(user, token) {
   if (!invite || invite.status !== 'invited') {
     throw errors.bad('This invitation link is not valid any more. Ask your administrator for a new invite.')
   }
+  if (normaliseEmail(invite.email) !== normaliseEmail(user.email)) {
+    throw errors.forbidden('This invitation belongs to a different email address.')
+  }
   const ts = nowIso()
   await run(
     `UPDATE memberships SET user_id = ?, status = 'active', accepted_at = ?, invite_token_hash = NULL WHERE id = ?`,
@@ -113,6 +129,18 @@ router.post('/register', async (req, res, next) => {
 
     const existing = await get('SELECT id FROM users WHERE lower(email) = ?', [email])
     if (existing) throw errors.conflict('An account with that email already exists. Sign in instead.')
+
+    // Validate invitation ownership before creating the user account. This prevents
+    // an invite token from being used to join a workspace with a different email.
+    if (req.body.inviteToken) {
+      const invite = await get('SELECT * FROM memberships WHERE invite_token_hash = ?', [sha256(String(req.body.inviteToken))])
+      if (!invite || invite.status !== 'invited') {
+        throw errors.bad('This invitation link is not valid any more. Ask your administrator for a new invite.')
+      }
+      if (normaliseEmail(invite.email) !== email) {
+        throw errors.forbidden('This invitation belongs to a different email address.')
+      }
+    }
 
     const ts = nowIso()
     const userId = uid()
@@ -257,35 +285,47 @@ router.post('/forgot-password', async (req, res, next) => {
     requireFields(req.body, ['email'])
     const email = normaliseEmail(req.body.email)
     const user = await get('SELECT * FROM users WHERE lower(email) = ?', [email])
+    // Always return the same public response. Never return a reset token in an
+    // unauthenticated API response: doing so would let anyone take over an
+    // account when outbound email is not configured.
     const generic = {
       ok: true,
-      message: 'If that email has a BidPilot account, a reset link has been created.',
-      emailSent: false,
+      message: 'If that email has a BidPilot account and email delivery is available, password-reset instructions will be sent.',
     }
     if (!user || user.deleted_at) {
       res.json(generic)
       return
     }
+    // Never build reset links from Origin/Host request headers; those can be
+    // supplied by an unauthenticated caller. APP_BASE_URL is deployment config.
+    const origin = configuredAppOrigin()
+    if (!origin) {
+      res.json(generic)
+      return
+    }
     const token = crypto.randomBytes(32).toString('base64url')
+    const resetId = uid()
     await run(
       `INSERT INTO password_resets (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)`,
-      [uid(), user.id, sha256(token), addMinutes(60), nowIso()],
+      [resetId, user.id, sha256(token), addMinutes(60), nowIso()],
     )
-    const origin = req.headers.origin || `${req.protocol}://${req.headers.host}`
     const link = `${origin}/reset-password?token=${token}`
-    const delivery = await sendEmail({
-      to: user.email,
-      subject: 'Reset your BidPilot password',
-      text: `Set a new BidPilot password within 60 minutes: ${link}`,
-      html: `<p>Set a new BidPilot password within 60 minutes:</p><p><a href="${link}">Choose a new password</a></p>`,
-    })
-    res.json({
-      ...generic,
-      emailSent: Boolean(delivery.delivered),
-      // Only surfaced when no email provider is configured, so the reset flow is
-      // still usable in a self-hosted or preview deployment.
-      resetUrl: delivery.delivered ? undefined : link,
-    })
+    let delivery = { delivered: false }
+    try {
+      delivery = await sendEmail({
+        to: user.email,
+        subject: 'Reset your BidPilot password',
+        text: `Set a new BidPilot password within 60 minutes: ${link}`,
+        html: `<p>Set a new BidPilot password within 60 minutes:</p><p><a href=\"${link}\">Choose a new password</a></p>`,
+      })
+    } catch (mailError) {
+      console.error('[bidpilot] password reset email delivery failed:', mailError.message)
+    }
+    if (!delivery.delivered) {
+      // Do not leave a valid but undisclosed token behind when delivery failed.
+      await run('DELETE FROM password_resets WHERE id = ?', [resetId])
+    }
+    res.json(generic)
   } catch (err) {
     next(err)
   }
