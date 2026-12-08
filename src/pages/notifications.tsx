@@ -53,7 +53,9 @@ export function NotificationsPage() {
   const load = useCallback(async () => {
     const [notifications, feed] = await Promise.all([
       api.get<NotificationsResponse>('/notifications'),
-      api.get<{ activity?: ActivityEntry[]; entries?: ActivityEntry[] }>('/activity').catch(() => ({})),
+      api.get<{ activity?: ActivityEntry[]; entries?: ActivityEntry[] }>('/activity').catch(
+        (): { activity?: ActivityEntry[]; entries?: ActivityEntry[] } => ({}),
+      ),
     ])
     setData(notifications)
     setActivity(feed.activity || feed.entries || [])

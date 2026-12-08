@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -80,7 +80,6 @@ const REQ_STATUSES = ['not_started', 'in_progress', 'completed', 'needs_review',
 export function ProposalWorkspacePage() {
   const { id = '' } = useParams()
   const { session, toast } = useSession()
-  const navigate = useNavigate()
   const [detail, setDetail] = useState<Detail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

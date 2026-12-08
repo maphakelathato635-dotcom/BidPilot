@@ -25,7 +25,6 @@ import {
   Select,
   Spinner,
   TASK_TONES,
-  Tabs,
   Textarea,
   labelize,
   useAsyncAction,
@@ -79,7 +78,7 @@ export function TasksPage() {
     return tasks.filter((t) => {
       if (status === 'open' && t.status === 'done') return false
       if (status !== 'open' && status !== 'all' && t.status !== status) return false
-      if (mine && t.assignedTo !== session?.user.id) return false
+      if (mine && t.assignedTo !== session?.user?.id) return false
       if (!q) return true
       return (
         t.title.toLowerCase().includes(q) ||
@@ -88,11 +87,11 @@ export function TasksPage() {
         (t.assigneeName || '').toLowerCase().includes(q)
       )
     })
-  }, [tasks, search, status, mine, session?.user.id])
+  }, [tasks, search, status, mine, session?.user?.id])
 
   const counts = useMemo(() => {
     const open = tasks.filter((t) => t.status !== 'done').length
-    const overdue = tasks.filter((t) => t.status !== 'done' && t.dueDate && daysUntil(t.dueDate) < 0).length
+    const overdue = tasks.filter((t) => t.status !== 'done' && t.dueDate && (daysUntil(t.dueDate) ?? 0) < 0).length
     return { open, overdue, done: tasks.filter((t) => t.status === 'done').length }
   }, [tasks])
 
@@ -209,7 +208,7 @@ export function TasksPage() {
         ) : (
           <ul className="divide-y divide-navy-100 border-t border-navy-100">
             {filtered.map((task) => {
-              const overdue = task.status !== 'done' && task.dueDate && daysUntil(task.dueDate) < 0
+              const overdue = task.status !== 'done' && task.dueDate && (daysUntil(task.dueDate) ?? 0) < 0
               return (
                 <li key={task.id} className="group flex items-start gap-3 px-4 py-3 hover:bg-navy-50/40">
                   <button
