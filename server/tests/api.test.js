@@ -330,7 +330,7 @@ const tests = [
     const created = await owner('POST', '/api/tasks', {
       body: {
         title: 'Collect signed reference letters',
-        type: 'proposal',
+        type: 'task',
         priority: 'high',
         dueDate: '2027-03-01',
         assignedTo: state.ownerId,
@@ -471,8 +471,8 @@ const tests = [
   ok('dashboard statistics come from real records', async () => {
     const res = await owner('GET', '/api/dashboard')
     assert.equal(res.status, 200)
-    assert.equal(res.body.stats.activeProposals, 1)
-    assert.equal(res.body.stats.knowledgeItems >= 2, true)
+    assert.equal(res.body.summary.activeProposals, 1)
+    assert.ok(res.body.summary.knowledgeItems >= 2, 'knowledge count reflects saved records')
     assert.ok(res.body.proposals.some((p) => p.id === state.proposalId))
     assert.ok(res.body.activity.length >= 1)
   }),
@@ -480,9 +480,10 @@ const tests = [
   ok('the workspace data export returns the tenant record set', async () => {
     const res = await owner('GET', '/api/auth/export')
     assert.equal(res.status, 200)
-    assert.equal(res.body.user.email, ownerEmail)
-    assert.ok(Array.isArray(res.body.proposals))
-    assert.ok(res.body.proposals.some((p) => p.id === state.proposalId))
+    assert.equal(res.body.account.email, ownerEmail)
+    const exportedProposals = (res.body.workspaces || []).flatMap((w) => w.proposals || [])
+    assert.ok(Array.isArray(exportedProposals))
+    assert.ok(exportedProposals.some((p) => p.id === state.proposalId))
   }),
 
   ok('signing out ends the session', async () => {
