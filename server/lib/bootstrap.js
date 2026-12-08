@@ -1,6 +1,6 @@
 import { all, get } from '../db.js'
 import { planLimits, PLANS } from './util.js'
-import { presentUser, presentWorkspace } from './present.js'
+import { presentMember, presentUser, presentWorkspace } from './present.js'
 import { usageFor } from './limits.js'
 import { aiStatus } from '../services/ai.js'
 import { emailStatus } from '../services/email.js'
@@ -27,6 +27,14 @@ export async function bootstrap(auth) {
   const unread = await get('SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND read_at IS NULL', [
     auth.user.id,
   ])
+  const memberRows = auth.workspaceId
+    ? await all(
+        `SELECT m.*, u.email, u.full_name, u.job_title FROM memberships m
+         LEFT JOIN users u ON u.id = m.user_id
+         WHERE m.workspace_id = ? ORDER BY m.created_at ASC`,
+        [auth.workspaceId],
+      )
+    : []
 
   return {
     user: presentUser(auth.user),
@@ -41,6 +49,7 @@ export async function bootstrap(auth) {
     plan: { ...(PLANS[plan] || PLANS.free), limits: planLimits(plan) },
     usage,
     limits: planLimits(plan),
+    members: memberRows.map((m) => presentMember(m)),
     unreadNotifications: Number(unread?.c ?? 0),
     capabilities: {
       ai: aiStatus(),
