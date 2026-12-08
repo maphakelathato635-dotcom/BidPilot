@@ -1,10 +1,15 @@
 import {
+  Fragment,
+  cloneElement,
+  isValidElement,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -60,15 +65,44 @@ export function Field({
   children: ReactNode
   className?: string
 }) {
+  const generated = useId()
+  const baseId = `field-${generated.replace(/:/g, '')}`
+  const single =
+    isValidElement(children) &&
+    children.type !== Fragment &&
+    typeof children.type !== 'symbol'
+  const childProps = single ? (children.props as Record<string, unknown>) : undefined
+  const controlId = typeof childProps?.id === 'string' ? childProps.id : baseId
+  const describedBy =
+    [error ? `${baseId}-error` : null, hint && !error ? `${baseId}-hint` : null]
+      .filter(Boolean)
+      .join(' ') || undefined
+
+  const control = single
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id: controlId,
+        'aria-describedby': describedBy,
+        ...(error ? { 'aria-invalid': true } : {}),
+      })
+    : children
+
   return (
     <div className={className}>
-      <label className="bp-label">
+      <label className="bp-label" htmlFor={single ? controlId : undefined}>
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </label>
-      {children}
-      {hint && !error && <p className="mt-1 text-xs text-navy-400">{hint}</p>}
-      {error && <p className="mt-1 text-xs font-medium text-red-600">{error}</p>}
+      {control}
+      {hint && !error && (
+        <p id={`${baseId}-hint`} className="mt-1 text-xs text-navy-400">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${baseId}-error`} className="mt-1 text-xs font-medium text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
