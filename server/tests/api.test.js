@@ -400,6 +400,9 @@ const tests = [
   }),
 
   ok('a viewer is read-only once the owner changes their role', async () => {
+    // The free plan caps seats, so move to a plan with room for a third member.
+    const upgraded = await owner('PATCH', '/api/workspace/plan', { body: { plan: 'professional' } })
+    assert.equal(upgraded.status, 200)
     const invite = await owner('POST', '/api/workspace/members', {
       body: { email: `viewer.${stamp}@example.com`, role: 'viewer' },
     })
