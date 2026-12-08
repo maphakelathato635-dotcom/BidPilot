@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -357,17 +358,17 @@ export function ToastHost() {
 /* -------------------------------------------------------------------- tabs */
 
 export function Tabs<T extends string>({
-  tabs,
+  items,
   value,
   onChange,
 }: {
-  tabs: { id: T; label: string; count?: number }[]
+  items: { id: T; label: string; count?: number }[]
   value: T
   onChange: (id: T) => void
 }) {
   return (
     <div className="flex gap-1 overflow-x-auto border-b border-navy-100 px-2 sm:px-5">
-      {tabs.map((t) => (
+      {items.map((t) => (
         <button
           key={t.id}
           onClick={() => onChange(t.id)}
@@ -391,18 +392,24 @@ export function ConfirmDialog({
   open,
   title,
   message,
+  description,
   confirmLabel = 'Delete',
   onConfirm,
   onClose,
   loading,
+  busy,
+  tone = 'danger',
 }: {
   open: boolean
   title: string
-  message: string
+  message?: string
+  description?: string
   confirmLabel?: string
   onConfirm: () => void
   onClose: () => void
   loading?: boolean
+  busy?: boolean
+  tone?: 'danger' | 'accent'
 }) {
   return (
     <Modal
@@ -415,13 +422,13 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={onConfirm} loading={loading}>
+          <Button variant={tone} onClick={onConfirm} loading={loading || busy}>
             {confirmLabel}
           </Button>
         </>
       }
     >
-      <p className="text-[13px] leading-6 text-navy-600">{message}</p>
+      <p className="text-[13px] leading-6 text-navy-600">{description || message}</p>
     </Modal>
   )
 }
@@ -435,9 +442,27 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
   )
 }
 
-/** Small hook for controlled async form state. */
+/** Small hook for controlled async form state: tracks a busy flag and surfaces errors as toasts. */
 export function useAsyncAction() {
-  const [busy, setBusy] = useState<string | null>(null)
+  const { toast } = useSession()
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  return { busy, setBusy, error, setError }
+  const run = useCallback(
+    async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
+      setBusy(true)
+      setError(null)
+      try {
+        return await fn()
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+        setError(message)
+        toast('error', message)
+        return undefined
+      } finally {
+        setBusy(false)
+      }
+    },
+    [toast],
+  )
+  return { busy, setBusy, error, setError, run }
 }
