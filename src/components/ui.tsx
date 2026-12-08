@@ -399,6 +399,7 @@ export function ConfirmDialog({
   loading,
   busy,
   tone = 'danger',
+  children,
 }: {
   open: boolean
   title: string
@@ -410,6 +411,7 @@ export function ConfirmDialog({
   loading?: boolean
   busy?: boolean
   tone?: 'danger' | 'accent'
+  children?: ReactNode
 }) {
   return (
     <Modal
@@ -429,6 +431,7 @@ export function ConfirmDialog({
       }
     >
       <p className="text-[13px] leading-6 text-navy-600">{description || message}</p>
+      {children}
     </Modal>
   )
 }
