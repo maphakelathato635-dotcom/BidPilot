@@ -5,7 +5,7 @@
   "type": "module",
   "description": "BidPilot - global RFP/RFQ/RFI response and proposal management SaaS",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "node server/dev.js",
@@ -17,28 +17,27 @@
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
-    "docx": "^9.0.2",
-    "express": "^4.21.2",
-    "jszip": "^3.10.1",
-    "lucide-react": "^0.454.0",
-    "multer": "^2.0.2",
-    "pdfkit": "^0.15.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
-    "sql.js": "^1.12.0"
+    "docx": "^9.16.2",
+    "express": "^5.3.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.89.0",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^8.4.2"
   },
   "optionalDependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.23.1"
   }
 }
