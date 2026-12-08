@@ -104,7 +104,7 @@ const tests = [
   ok('health endpoint reports the running storage mode', async () => {
     const res = await owner('GET', '/api/health')
     assert.equal(res.status, 200)
-    assert.equal(res.body.ok, true)
+    assert.equal(res.body.status, 'ok')
     assert.ok(res.body.database, 'health must report a database mode')
   }),
 
