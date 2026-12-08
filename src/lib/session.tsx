@@ -16,6 +16,7 @@ interface SessionValue {
   setSession: (b: Bootstrap | null) => void
   toasts: Toast[]
   notify: (message: string, kind?: ToastKind) => void
+  toast: (kind: ToastKind, message: string) => void
   dismiss: (id: number) => void
 }
 
@@ -33,6 +34,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const dismiss = useCallback((id: number) => setToasts((prev) => prev.filter((t) => t.id !== id)), [])
+
+  const toast = useCallback((kind: ToastKind, message: string) => notify(message, kind), [notify])
 
   const refresh = useCallback(async () => {
     try {
