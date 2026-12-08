@@ -17,6 +17,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bidpilot-test-'))
 
 process.env.NODE_ENV = 'test'
 process.env.BIDPILOT_DATA_DIR = dataDir
+process.env.APP_BASE_URL = 'https://bidpilot.test'
 delete process.env.SUPABASE_DB_URL
 delete process.env.BIDPILOT_SUPABASE_URL
 delete process.env.OPENAI_API_KEY
@@ -140,6 +141,60 @@ const tests = [
       body: { fullName: 'Weak', email: `weak.${stamp}@example.com`, password: 'short' },
     })
     assert.equal(res.status, 400)
+  }),
+
+  ok('password reset never discloses reset tokens when email is unavailable', async () => {
+    const resendKey = process.env.RESEND_API_KEY
+    const webhookUrl = process.env.MAIL_WEBHOOK_URL
+    delete process.env.RESEND_API_KEY
+    delete process.env.MAIL_WEBHOOK_URL
+    try {
+      const existing = await makeClient()('POST', '/api/auth/forgot-password', {
+        body: { email: ownerEmail },
+      })
+      const unknown = await makeClient()('POST', '/api/auth/forgot-password', {
+        body: { email: `missing.${stamp}@example.com` },
+      })
+      assert.equal(existing.status, 200)
+      assert.equal(unknown.status, 200)
+      assert.equal(existing.body.ok, true)
+      assert.equal(existing.body.message, unknown.body.message)
+      assert.equal(existing.body.resetUrl, undefined)
+      assert.equal(existing.body.emailSent, undefined)
+    } finally {
+      if (resendKey !== undefined) process.env.RESEND_API_KEY = resendKey
+      if (webhookUrl !== undefined) process.env.MAIL_WEBHOOK_URL = webhookUrl
+    }
+  }),
+
+  ok('password reset links use configured APP_BASE_URL, not a spoofed Origin header', async () => {
+    const resendKey = process.env.RESEND_API_KEY
+    const mailFrom = process.env.MAIL_FROM
+    const originalFetch = globalThis.fetch
+    let emailPayload
+    process.env.RESEND_API_KEY = 'test-resend-key'
+    process.env.MAIL_FROM = 'BidPilot <test@bidpilot.test>'
+    globalThis.fetch = async (url, options = {}) => {
+      assert.equal(url, 'https://api.resend.com/emails')
+      emailPayload = JSON.parse(options.body)
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
+    try {
+      const res = await makeClient()('POST', '/api/auth/forgot-password', {
+        body: { email: ownerEmail },
+        headers: { origin: 'https://attacker.example' },
+      })
+      assert.equal(res.status, 200)
+      assert.match(emailPayload.text, /https:\/\/bidpilot\.test\/reset-password\?token=/)
+      assert.doesNotMatch(emailPayload.text, /attacker\.example/)
+      assert.equal(res.body.resetUrl, undefined)
+    } finally {
+      globalThis.fetch = originalFetch
+      if (resendKey !== undefined) process.env.RESEND_API_KEY = resendKey
+      else delete process.env.RESEND_API_KEY
+      if (mailFrom !== undefined) process.env.MAIL_FROM = mailFrom
+      else delete process.env.MAIL_FROM
+    }
   }),
 
   ok('session identifies the signed-in user', async () => {
@@ -378,6 +433,20 @@ const tests = [
 
     const token = new URL(invite.body.inviteUrl).searchParams.get('invite')
     assert.ok(token, 'invite link carries a token')
+
+    const mismatched = await makeClient()('POST', '/api/auth/register', {
+      body: {
+        fullName: 'Wrong recipient',
+        email: `wrong-recipient.${stamp}@example.com`,
+        password: PASSWORD,
+        inviteToken: token,
+      },
+    })
+    assert.equal(mismatched.status, 403, 'an invite cannot register a different email address')
+    const orphanLogin = await makeClient()('POST', '/api/auth/login', {
+      body: { email: `wrong-recipient.${stamp}@example.com`, password: PASSWORD },
+    })
+    assert.equal(orphanLogin.status, 400, 'a rejected invitation must not leave a user account behind')
 
     const joined = await invited('POST', '/api/auth/register', {
       body: {

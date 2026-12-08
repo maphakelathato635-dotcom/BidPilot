@@ -28,6 +28,19 @@ import { sendEmail } from '../services/email.js'
 
 export const router = express.Router()
 
+function configuredAppOrigin() {
+  const value = String(process.env.APP_BASE_URL || '').trim()
+  if (!value) return null
+  try {
+    const url = new URL(value)
+    const localHost = ['localhost', '127.0.0.1'].includes(url.hostname)
+    if (url.username || url.password || (url.protocol !== 'https:' && !localHost)) return null
+    return url.origin
+  } catch {
+    return null
+  }
+}
+
 router.use(requireAuth, requireWorkspace)
 
 /* ----------------------------------------------------------- workspace ---- */
@@ -171,6 +184,11 @@ router.post('/members', requireRole('admin'), async (req, res, next) => {
     )
     if (existing) throw errors.conflict('That email is already on this workspace.')
 
+    const origin = configuredAppOrigin()
+    if (!origin) {
+      throw errors.bad('The public application URL is not configured. Set APP_BASE_URL before sending team invitations.')
+    }
+
     const token = crypto.randomBytes(24).toString('base64url')
     const id = uid()
     const ts = nowIso()
@@ -179,7 +197,6 @@ router.post('/members', requireRole('admin'), async (req, res, next) => {
        VALUES (?, ?, NULL, ?, ?, 'invited', ?, ?, ?)`,
       [id, req.auth.workspaceId, email, role, sha256(token), req.auth.user.id, ts],
     )
-    const origin = req.headers.origin || `${req.protocol}://${req.headers.host}`
     const inviteUrl = `${origin}/register?invite=${token}`
     const delivery = await sendEmail({
       to: email,
