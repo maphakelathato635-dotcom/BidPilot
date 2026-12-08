@@ -40,7 +40,7 @@ export async function loadRequirement(req) {
 
 export async function loadDocument(req) {
   const row = await get(
-    `SELECT d.* FROM documents d
+    `SELECT d.* FROM proposal_documents d
      JOIN proposals p ON p.id = d.proposal_id
      WHERE d.id = ? AND p.workspace_id = ? AND p.deleted_at IS NULL`,
     [req.params.documentId, req.auth.workspaceId],
