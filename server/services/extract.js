@@ -248,7 +248,11 @@ export function analyseDocument(text, { maxQuestions = 60, maxRequirements = 80 
 
   const push = (list, item, cap) => {
     if (list.length >= cap) return
-    const key = item.toLowerCase().slice(0, 120)
+    const text =
+      typeof item === 'string'
+        ? item
+        : item.prompt ?? item.name ?? item.description ?? item.title ?? JSON.stringify(item)
+    const key = String(text).toLowerCase().slice(0, 120)
     if (seen.has(key)) return
     seen.add(key)
     list.push(item)
