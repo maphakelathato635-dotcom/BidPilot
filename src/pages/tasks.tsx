@@ -107,7 +107,7 @@ export function TasksPage() {
   const remove = async () => {
     if (!toDelete) return
     await run(async () => {
-      await api.delete(`/tasks/${toDelete.id}`)
+      await api.del(`/tasks/${toDelete.id}`)
       notify('Task deleted', 'success')
       setToDelete(null)
       await load()
