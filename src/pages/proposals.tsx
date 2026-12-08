@@ -304,7 +304,7 @@ export function ProposalsPage() {
         onClose={closeNew}
         title="New proposal"
         description="Capture the opportunity details now; you can refine everything inside the workspace."
-        width="lg"
+        size="lg"
         footer={
           <>
             <Button variant="ghost" onClick={closeNew}>

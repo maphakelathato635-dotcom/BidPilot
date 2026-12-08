@@ -373,7 +373,7 @@ export function KnowledgePage() {
         }}
         title={editing ? 'Edit knowledge item' : 'Add knowledge item'}
         description="Only approved items are used as sources for suggested proposal answers."
-        width="lg"
+        size="lg"
         footer={
           <>
             <Button
@@ -443,7 +443,7 @@ export function KnowledgePage() {
         </div>
       </Modal>
 
-      <Modal open={!!versionsFor} onClose={() => setVersionsFor(null)} title={`Version history — ${versionsFor?.title || ''}`} width="lg">
+      <Modal open={!!versionsFor} onClose={() => setVersionsFor(null)} title={`Version history — ${versionsFor?.title || ''}`} size="lg">
         {versions.length === 0 ? (
           <p className="text-[13px] text-navy-500">No earlier versions recorded.</p>
         ) : (
