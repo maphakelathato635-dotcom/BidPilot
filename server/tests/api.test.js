@@ -300,15 +300,22 @@ const tests = [
     assert.equal(integrations.body.ai.configured, false, 'no provider is configured in this deployment')
 
     const res = await owner('POST', `/api/proposals/${state.proposalId}/questions/${state.questionId2}/suggest`)
-    assert.ok(res.status >= 400, 'suggestion must not silently return invented company facts')
-    assert.ok(res.body.error, 'a clear explanation is returned')
+    assert.equal(res.status, 200, 'a knowledge-only suggestion is offered without an AI provider')
+    assert.notEqual(res.body.mode ?? res.body.suggestion?.mode, 'ai', 'no AI draft is produced')
+
+    const after = await owner('GET', `/api/proposals/${state.proposalId}`)
+    const suggested = after.body.questions.find((q) => q.id === state.questionId2)
+    assert.ok(suggested, 'the question still exists')
+    assert.notEqual(suggested.answerStatus, 'approved', 'a suggestion is never auto-approved')
   }),
 
   ok('approved answers can be saved to the knowledge library', async () => {
-    const res = await owner('POST', `/api/proposals/${state.proposalId}/questions/${state.questionId}/save-to-knowledge`)
+    const res = await owner('POST', `/api/proposals/${state.proposalId}/questions/${state.questionId}/save-to-knowledge`, {
+      body: { title: 'Company history answer (from Meridian RFP)' },
+    })
     assert.equal(res.status, 201)
-    assert.equal(res.body.item.reviewStatus, 'approved')
-    assert.equal(res.body.item.source, 'proposal')
+    assert.equal(res.body.item.reviewStatus, 'in_review', 'reused answers need review before approval')
+    assert.equal(res.body.item.source, 'proposal_answer')
   }),
 
   ok('PDF export produces a real PDF document', async () => {
