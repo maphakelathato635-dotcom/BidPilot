@@ -780,7 +780,10 @@ router.post('/:id/questions/:questionId/save-to-knowledge', requireRole('editor'
       link: '/app/knowledge?status=in_review',
       excludeUserId: req.auth.user.id,
     })
-    res.status(201).json({ knowledgeItemId: id })
+    res.status(201).json({
+      knowledgeItemId: id,
+      item: presentKnowledge(await get('SELECT * FROM knowledge_items WHERE id = ?', [id])),
+    })
   } catch (err) {
     next(err)
   }
