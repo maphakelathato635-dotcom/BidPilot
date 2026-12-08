@@ -167,7 +167,12 @@ router.post('/register', async (req, res, next) => {
 
     const auth = { user, workspace: await get('SELECT * FROM workspaces WHERE id = ?', [workspaceId]) }
     auth.workspaceId = workspaceId
-    auth.role = 'owner'
+    // Role comes from the membership, so accepting an invite joins as the invited role.
+    const membership = await get(
+      `SELECT role FROM memberships WHERE workspace_id = ? AND user_id = ? AND status = 'active'`,
+      [workspaceId, user.id],
+    )
+    auth.role = membership?.role ?? 'owner'
     res.status(201).json(await bootstrap(auth))
   } catch (err) {
     next(err)
