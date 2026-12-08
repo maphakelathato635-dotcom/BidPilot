@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  ChevronDown,
   ClipboardList,
   Download,
   FileText,
@@ -692,7 +691,7 @@ function QuestionEditor({
       onClose={onClose}
       title="Answer question"
       description={question.section || 'Proposal question'}
-      width="xl"
+      size="xl"
       footer={
         canEdit ? (
           <>
@@ -1277,7 +1276,7 @@ function UploadModal({
       onClose={onClose}
       title="Add RFP document"
       description="PDF, DOCX, XLSX and TXT are supported. Suggestions are never applied automatically."
-      width="lg"
+      size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -1401,7 +1400,7 @@ function ExtractionReview({
       onClose={onClose}
       title="Review extracted items"
       description="Nothing is saved until you confirm. Edit anything that looks wrong."
-      width="xl"
+      size="xl"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -1615,7 +1614,7 @@ function ProposalEditModal({
       open={open}
       onClose={onClose}
       title="Proposal details"
-      width="lg"
+      size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
