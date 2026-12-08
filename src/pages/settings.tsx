@@ -97,7 +97,7 @@ interface AuditEntry {
 }
 
 export function SettingsPage() {
-  const { session, setSession, refresh, notify } = useSession()
+  const { session, setSession, refresh } = useSession()
   const [params, setParams] = useSearchParams()
   const raw = params.get('tab')
   const tab: TabId = raw === 'workspace' || raw === 'plan' || raw === 'security' ? raw : 'profile'
@@ -486,12 +486,13 @@ function PlanTab({ onSaved }: { onSaved: (b: Bootstrap) => void }) {
 
   const usage = useMemo(() => {
     const limits = (current?.limits || {}) as Record<string, number>
+    const used = session?.usage
     return [
-      { key: 'proposals', label: 'Active proposals', used: current?.usage?.proposals ?? 0, limit: limits.proposals ?? 0 },
-      { key: 'members', label: 'Seats', used: current?.usage?.members ?? 0, limit: limits.members ?? 0 },
-      { key: 'knowledge', label: 'Knowledge items', used: current?.usage?.knowledge ?? 0, limit: limits.knowledge ?? 0 },
+      { key: 'proposals', label: 'Active proposals', used: used?.activeProposals ?? 0, limit: limits.activeProposals ?? 0 },
+      { key: 'members', label: 'Seats', used: used?.members ?? 0, limit: limits.members ?? 0 },
+      { key: 'knowledge', label: 'Knowledge items', used: used?.knowledge ?? 0, limit: limits.knowledge ?? 0 },
     ]
-  }, [current])
+  }, [current, session?.usage])
 
   const select = async (plan: string) => {
     if (!isOwner) {
