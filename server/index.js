@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { initDb, databaseMode } from './db.js'
+import { attachAuth } from './auth.js'
 import { errors } from './lib/util.js'
 import { router as authRouter } from './routes/auth.js'
 import { router as workspaceRouter } from './routes/workspace.js'
@@ -50,6 +51,9 @@ export async function createApp() {
       time: new Date().toISOString(),
     })
   })
+
+  // Resolve the session cookie into req.auth for every API request.
+  app.use('/api', attachAuth)
 
   app.use('/api/auth', authRouter)
   app.use('/api/workspace', workspaceRouter)
