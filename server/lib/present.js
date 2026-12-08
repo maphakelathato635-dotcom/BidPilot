@@ -177,6 +177,7 @@ export function presentMember(m, extra = {}) {
 }
 
 export function presentDocument(d, extra = {}) {
+  const result = parseJson(d.extraction_result, null)
   return {
     id: d.id,
     proposalId: d.proposal_id,
@@ -185,7 +186,9 @@ export function presentDocument(d, extra = {}) {
     docType: d.doc_type,
     extractionStatus: d.extraction_status,
     confirmed: Boolean(d.confirmed),
-    extractionResult: parseJson(d.extraction_result, null),
+    extractionResult: result,
+    extraction: result?.analysis ?? null,
+    extractionWarning: result?.warning ?? null,
     hasText: Boolean(d.extracted_text && d.extracted_text.length > 0),
     createdAt: d.created_at,
     uploadedByName: extra.uploadedByName || null,
