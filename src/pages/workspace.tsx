@@ -486,9 +486,7 @@ export function ProposalWorkspacePage() {
 function QuestionsPanel({
   proposalId,
   questions,
-  members,
   canEdit,
-  dateFormat,
   onOpen,
   onRefresh,
   onNew,
@@ -1058,7 +1056,7 @@ function TeamPanel({
         {assigned.map((m) => (
           <li key={m.id} className="flex items-center justify-between gap-3 px-5 py-3">
             <div>
-              <p className="text-[13px] font-medium text-navy-900">{m.fullName || m.email}</p>
+              <p className="text-[13px] font-medium text-navy-900">{m.name || m.email}</p>
               <p className="text-[11.5px] text-navy-500">
                 {m.email} · {labelize(m.role)}
               </p>
