@@ -29,6 +29,12 @@ export async function createApp() {
   app.use(express.urlencoded({ extended: true, limit: '2mb' }))
   app.use(cookieParser())
 
+  // Routes read req.body directly; guarantee an object even for empty requests.
+  app.use((req, res, next) => {
+    if (req.body === undefined || req.body === null) req.body = {}
+    next()
+  })
+
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
