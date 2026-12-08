@@ -76,6 +76,7 @@ export interface Bootstrap {
   plan: Plan
   usage: PlanLimits
   limits: PlanLimits
+  members: Member[]
   unreadNotifications: number
   capabilities: {
     ai: IntegrationStatus
@@ -134,7 +135,8 @@ export interface Proposal {
   openQuestions?: number
   totalQuestions?: number
   unresolvedMandatory?: number
-  members?: { userId: string; role: string; fullName: string | null; email?: string }[]
+  members?: { id: string; userId: string; name: string; email: string; role: string }[]
+  documents?: ProposalDocument[]
   counts?: Record<string, number>
 }
 
@@ -263,6 +265,7 @@ export interface ProposalStats {
   totalRequirements: number
   completedRequirements: number
   unresolvedMandatory: number
+  mandatoryQuestionsUnanswered: number
   overdue: boolean
   daysRemaining: number | null
 }
