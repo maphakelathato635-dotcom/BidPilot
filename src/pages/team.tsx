@@ -82,7 +82,7 @@ export function TeamPage() {
   const remove = async () => {
     if (!toRemove) return
     await run(async () => {
-      await api.delete(`/members/${toRemove.id}`)
+      await api.del(`/members/${toRemove.id}`)
       notify('Member removed from the workspace', 'success')
       setToRemove(null)
       await load()
