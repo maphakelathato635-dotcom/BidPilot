@@ -7,6 +7,7 @@ import { loadProposal, loadQuestion, loadRequirement, loadDocument } from '../li
 import { assertWithinLimit, usageFor } from '../lib/limits.js'
 import {
   presentDocument,
+  presentKnowledge,
   presentProposal,
   presentQuestion,
   presentRequirement,
