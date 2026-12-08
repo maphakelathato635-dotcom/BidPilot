@@ -87,7 +87,7 @@ export function ProposalWorkspacePage() {
   const [tab, setTab] = useState('overview')
   const { busy, run } = useAsyncAction()
   const dateFormat = session?.workspace?.dateFormat || 'DD/MM/YYYY'
-  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role) : false
+  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role as string) : false
 
   const [openQuestion, setOpenQuestion] = useState<Question | null>(null)
   const [uploadOpen, setUploadOpen] = useState(false)

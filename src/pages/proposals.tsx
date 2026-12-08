@@ -66,8 +66,8 @@ export function ProposalsPage() {
   const [deleting, setDeleting] = useState<Proposal | null>(null)
   const { busy, run } = useAsyncAction()
   const navigate = useNavigate()
-  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role) : false
-  const canDelete = session ? ['owner', 'admin'].includes(session.role) : false
+  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role as string) : false
+  const canDelete = session ? ['owner', 'admin'].includes(session.role as string) : false
   const dateFormat = session?.workspace?.dateFormat || 'DD/MM/YYYY'
 
   const members: Member[] = session?.members || []
@@ -132,7 +132,7 @@ export function ProposalsPage() {
   const remove = () =>
     run(async () => {
       if (!deleting) return
-      await api.delete(`/proposals/${deleting.id}`)
+      await api.del(`/proposals/${deleting.id}`)
       toast('success', 'Proposal archived')
       setDeleting(null)
       await load()

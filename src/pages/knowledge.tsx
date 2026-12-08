@@ -77,8 +77,8 @@ export function KnowledgePage() {
   >([])
   const [deleting, setDeleting] = useState<KnowledgeItem | null>(null)
   const { busy, run } = useAsyncAction()
-  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role) : false
-  const canApprove = session ? ['owner', 'admin'].includes(session.role) : false
+  const canEdit = session ? ['owner', 'admin', 'editor'].includes(session.role as string) : false
+  const canApprove = session ? ['owner', 'admin'].includes(session.role as string) : false
   const dateFormat = session?.workspace?.dateFormat || 'DD/MM/YYYY'
 
   const load = useCallback(async () => {
@@ -173,7 +173,7 @@ export function KnowledgePage() {
   const remove = () =>
     run(async () => {
       if (!deleting) return
-      await api.delete(`/knowledge/${deleting.id}`)
+      await api.del(`/knowledge/${deleting.id}`)
       toast('success', 'Knowledge item removed')
       setDeleting(null)
       await load()
